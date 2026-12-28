@@ -185,9 +185,9 @@ class Tube:  # pylint: disable=too-many-instance-attributes
 
     @property
     def typ(self):
-        """Return pipe type according pipe seams data."""
+        """Return the first seam's type or NO_WELD if there are no seam rows."""
         if not self.seams:
-            return TypeHorWeld.UNKNOWN
+            return TypeHorWeld.NO_WELD
 
         return int(self.seams[0].object_code)
 
