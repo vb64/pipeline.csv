@@ -196,6 +196,25 @@ class File:
         """Reckord total length."""
         return int(self.data[-1].dist_od)
 
+    def link_markers(self):
+        """Link each row to the preceding and following marker rows, or None.
+
+        Use distance order, keeping file order for ties. A marker never links to
+        itself. Call again after changing distances, rows or marker flags.
+        """
+        rows = sorted(self.data, key=lambda item: item.dist)
+        marker = None
+        for row in rows:
+            row.marker_left = marker
+            if row.is_marker:
+                marker = row
+
+        marker = None
+        for row in reversed(rows):
+            row.marker_right = marker
+            if row.is_marker:
+                marker = row
+
     def make_distances_unique(self, dist_shift_mm=1):
         """Make distances of rows unique, by increasing values of duplicate distances."""
         dist_list = []

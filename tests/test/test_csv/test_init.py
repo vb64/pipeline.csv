@@ -39,6 +39,48 @@ class TestInit(TestCsv):  # pylint: disable=too-many-public-methods
         assert format_floats(data, FloatDelimiter.Point) == data
         assert format_floats(data, FloatDelimiter.Comma) == [1, '2', '3,0']
 
+    @staticmethod
+    def test_link_markers():
+        """Link neighbors by numeric distance without changing the CSV data."""
+        from pipeline_csv.oegiv import File, TypeMarker
+
+        csv_file = File()
+        first = File.RowCls.as_lineobj(9, TypeMarker.MARKER, 'A', True, '')
+        middle = File.RowCls.as_lineobj(12, TypeMarker.VALVE, 'B', False, '')
+        last = File.RowCls.as_lineobj(20, TypeMarker.MARKER, 'C', True, '')
+        before = File.RowCls.as_weld(1)
+        after = File.RowCls.as_weld(30)
+        csv_file.data = [after, middle, first, before, last]
+        values = [row.values() for row in csv_file.data]
+
+        csv_file.link_markers()
+        assert [row.values() for row in csv_file.data] == values
+        assert before.marker_left is None and before.marker_right is first
+        assert first.marker_left is None and first.marker_right is last
+        assert middle.marker_left is first and middle.marker_right is last
+        assert last.marker_left is first and last.marker_right is None
+        assert after.marker_left is last and after.marker_right is None
+
+    @staticmethod
+    def test_relink_markers():
+        """Keep ties in file order and clear old links when markers change."""
+        from pipeline_csv.oegiv import File, TypeMarker
+
+        csv_file = File()
+        csv_file.link_markers()
+        row = File.RowCls.as_weld(10)
+        assert row.marker_left is None and row.marker_right is None
+        marker = File.RowCls.as_lineobj(10, TypeMarker.MARKER, 'A', True, '')
+        csv_file.data = [row, marker]
+        csv_file.link_markers()
+        assert row.marker_right is marker
+        csv_file.data.reverse()
+        csv_file.link_markers()
+        assert row.marker_left is marker and row.marker_right is None
+        csv_file.data.remove(marker)
+        csv_file.link_markers()
+        assert row.marker_left is None and row.marker_right is None
+
     def test_get_tubes(self):
         """Check get_tubes."""
         from pipeline_csv import TypeHorWeld
