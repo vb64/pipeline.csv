@@ -96,8 +96,13 @@ class TestTubes(TestCsv):
         from pipeline_csv import TypeHorWeld
         from pipeline_csv.csvfile.row import Row
 
+        assert self.tube.typ == TypeHorWeld.NO_WELD
+        assert self.tube.seam_info == ''
+
+        self.tube.add_object(Row.as_seam(self.tube.dist + 10, TypeHorWeld.UNKNOWN, '', ''))
         assert self.tube.typ == TypeHorWeld.UNKNOWN
 
+        self.tube.seams = []
         self.tube.add_object(Row.as_seam(
           self.tube.dist + 10,
           TypeHorWeld.HORIZONTAL,
