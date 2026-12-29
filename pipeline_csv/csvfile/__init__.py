@@ -198,8 +198,9 @@ class File:
 
     def link_markers(self):
         """Refresh each row's links to the preceding and following markers in stable distance order, or None."""
-        # Assign the previous marker before advancing so a marker never links to itself.
-        rows = sorted(self.data, key=lambda item: item.dist)
+        # append() can reuse a row. It has only one pair of links, so visit its first occurrence.
+        unique_rows = {id(row): row for row in self.data}
+        rows = sorted(unique_rows.values(), key=lambda item: item.dist)
         marker = None
         for row in rows:
             row.marker_left = marker

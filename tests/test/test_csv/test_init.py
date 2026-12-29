@@ -81,6 +81,26 @@ class TestInit(TestCsv):  # pylint: disable=too-many-public-methods
         csv_file.link_markers()
         assert row.marker_left is None and row.marker_right is None
 
+    @staticmethod
+    def test_link_repeated_marker():
+        """Link repeated references once and keep distinct markers at the same distance."""
+        from pipeline_csv.oegiv import File, TypeMarker
+
+        csv_file = File()
+        csv_file.data.append(File.RowCls.as_weld(0))
+        source = File()
+        marker = File.RowCls.as_lineobj(0, TypeMarker.MARKER, 'A', True, '')
+        source.data.append(marker)
+        csv_file.append(source)
+        csv_file.append(source)
+        other = File.RowCls.as_lineobj(0, TypeMarker.MARKER, 'A', True, '')
+        csv_file.data.append(other)
+
+        csv_file.link_markers()
+        assert len(csv_file.data) == 4
+        assert marker.marker_left is None and marker.marker_right is other
+        assert other.marker_left is marker and other.marker_right is None
+
     def test_get_tubes(self):
         """Check get_tubes."""
         from pipeline_csv import TypeHorWeld
