@@ -197,11 +197,8 @@ class File:
         return int(self.data[-1].dist_od)
 
     def link_markers(self):
-        """Link each row to the preceding and following marker rows, or None.
-
-        Use distance order, keeping file order for ties. A marker never links to
-        itself. Call again after changing distances, rows or marker flags.
-        """
+        """Refresh each row's links to the preceding and following markers in stable distance order, or None."""
+        # Assign the previous marker before advancing so a marker never links to itself.
         rows = sorted(self.data, key=lambda item: item.dist)
         marker = None
         for row in rows:
